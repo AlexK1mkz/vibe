@@ -34,7 +34,7 @@ def load_data():
     js = rd('o3s-data.js')
     tmp = os.path.join(ROOT, '_build', '_data.mjs'); open(tmp, 'w', encoding='utf-8').write(js)
     out = subprocess.check_output(['node', '-e',
-        "import(process.argv[1]).then(d=>{const o={};for(const k in d){if(typeof d[k]!=='function')o[k]=d[k]};process.stdout.write(JSON.stringify(o))})",
+        "import(require('url').pathToFileURL(process.argv[1]).href).then(d=>{const o={};for(const k in d){if(typeof d[k]!=='function')o[k]=d[k]};process.stdout.write(JSON.stringify(o))})",
         tmp])
     os.remove(tmp)
     return json.loads(out)
@@ -111,6 +111,10 @@ page('rent', 'rent.dc.html', '', 'rent.dc.html',
      'Аренда озонового стерилизатора OTRI для клиники — Астана, Алматы',
      'Аренда стерилизаторов OTRI S-16, S-36, S-40: гарантийный взнос, ежемесячный платёж, сервис включён. Доставка, монтаж и обучение.',
      'og-rent', [ORG, crumbs(('Главная', ''), ('Аренда', 'rent.dc.html'))])
+page('dianel', 'dianel.dc.html', '', 'dianel.dc.html',
+     'Дианел-5122 — комплекс биорезонансной диагностики в Казахстане | OTRI',
+     'Аппаратно-программный комплекс Дианел-5122 для NLS-диагностики и ВРТ-тестирования. Комплект из 14 позиций, обучение, гарантия 2 года. Цена по запросу.',
+     'og-dianel', [ORG, crumbs(('Главная', ''), ('Каталог', 'catalog.dc.html'), ('Дианел-5122', 'dianel.dc.html'))])
 for i, m in enumerate(D['STERILIZERS']):
     url = 'o3s-16.dc.html?m=' + m['id']
     desc = f"{m['name']}: камера {m['chamber']} см, цикл {m['cycle']} мин, до 45 °C, 70 Вт. {('Цена от ' + fmt(m['price']) + '. ') if SHOW else 'Цена по запросу. '}Поставка под ключ, гарантия от 37 месяцев."

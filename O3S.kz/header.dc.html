@@ -46,13 +46,13 @@
   </sc-if>
 </header>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1240,&quot;height&quot;:72},&quot;active&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Стерилизаторы&quot;,&quot;Рециркуляторы&quot;,&quot;Аренда&quot;,&quot;Стоматологиям&quot;,&quot;О компании&quot;,&quot;Контакты&quot;,&quot;&quot;],&quot;default&quot;:&quot;&quot;,&quot;tsType&quot;:&quot;string&quot;}}">
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1240,&quot;height&quot;:72},&quot;active&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Стерилизаторы&quot;,&quot;Рециркуляторы&quot;,&quot;Аренда&quot;,&quot;Стоматологиям&quot;,&quot;Дианел-5122&quot;,&quot;О компании&quot;,&quot;Контакты&quot;,&quot;&quot;],&quot;default&quot;:&quot;&quot;,&quot;tsType&quot;:&quot;string&quot;}}">
 class Component extends DCLogic {
   state = { menuOpen: false };
   renderVals() {
     const NAV = [
       ['Стерилизаторы', 'catalog.dc.html#sterilizers'], ['Рециркуляторы', 'catalog.dc.html#recirculators'], ['Аренда', 'rent.dc.html'],
-      ['Стоматологиям', 'dental.dc.html'], ['О компании', './#about'], ['Контакты', 'contacts.dc.html'],
+      ['Стоматологиям', 'dental.dc.html'], ['Дианел-5122', 'dianel.dc.html'], ['О компании', './#about'], ['Контакты', 'contacts.dc.html'],
     ];
     const active = this.props.active ?? '';
     // Язык берётся из адреса (?lang=kz), перевод делает i18n.js. Переключатель ведёт на ту же страницу на другом языке.
