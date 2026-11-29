@@ -24,7 +24,8 @@
 | Казахская версия | `_build/kz_dict.py` → `i18n-kz.js`, `?lang=kz`, `.htaccess` |
 | Превью ссылок | `img/og/og-dianel.jpg` 1200×630 |
 | Заявки | Своя форма на каждой странице → `wa.me/77472268539?text=…` (общий `lead-form.dc.html` заточен под стерилизаторы и рециркуляторы, поэтому не трогали) |
-| Размещение | hoster.kz (otri.kz) и GitHub Pages |
+| Размещение | hoster.kz (otri.kz, Plesk `pkz55.hoster.kz`, папка `httpdocs`) и GitHub Pages |
+| Выкладка | Автоматически: push в `main` с изменениями в `O3S.kz/**` → `.github/workflows/otri-deploy.yml` → lftp по FTPS в `httpdocs` (учётка Plesk `otri_deploy`, секреты `OTRI_FTP_USERNAME` / `OTRI_FTP_PASSWORD`) → проверка https://otri.kz/ и `/dianel.dc.html`. Не выкладываются: `BRT/`, `_build/`, `_ds/`, `Контент/`, `uploads/`, `CLAUDE.md`, ТЗ, черновик meditation. При `data-temp-photo` на странице выкладка останавливается. Лишние файлы на сервере не удаляются. Ручной запуск: Actions → «otri.kz → Hoster.kz» → Run workflow |
 
 **Стоимость: 0 ₸ в месяц сверх текущего хостинга.**
 
