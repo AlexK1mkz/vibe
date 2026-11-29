@@ -63,6 +63,8 @@ jobs:
           FTP_USER: ${{ secrets.OTRI_FTP_USERNAME }}
           FTP_PASS: ${{ secrets.OTRI_FTP_PASSWORD }}
         run: |
+          # только длина, без значений
+          echo "Логин: ${#FTP_USER} симв., пароль: ${#FTP_PASS} симв."
           if [ -z "$FTP_USER" ] || [ -z "$FTP_PASS" ]; then
             echo "::warning::Сайт собран, но не выложен: не заданы секреты OTRI_FTP_USERNAME / OTRI_FTP_PASSWORD (см. шапку файла)"
             echo "ok=false" >> "$GITHUB_OUTPUT"
