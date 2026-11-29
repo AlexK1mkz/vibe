@@ -81,6 +81,9 @@ def product(m, url, desc):
 # ---------- страницы ----------
 # key -> (file, query, url_for_canonical, title, description, og image, jsonld list, ssr model id)
 PAGES = {}
+# Страницы на согласовании: открываются по прямой ссылке, но без меню, без sitemap и с noindex.
+# Чтобы выпустить — убрать ключ отсюда, добавить пункт в header.dc.html / footer.dc.html и пересобрать.
+HIDDEN = {'dianel', 'meditation'}
 def page(key, file, query, url, title, desc, og, ld, model=None):
     PAGES[key] = dict(file=file, query=query, url=url, title=title, desc=desc, og=og, ld=[x for x in ld if x], model=model)
 
@@ -154,6 +157,7 @@ for key in list(PAGES):
     PAGES[key + '@kz'] = p
 for key, p in PAGES.items():
     if '@kz' not in key: p['lang'] = 'ru'; p['ru_url'] = p['url']
+    p['key'] = key.split('@')[0]
 
 # ---------- 1. снять прошлую обвязку ----------
 HEAD_SRC = '<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<script src="./i18n.js"></script>\n<script src="./support.js"></script>\n</head>'
@@ -247,7 +251,7 @@ def build_head(p, styles):
 <title>{esc(p['title'])}</title>
 <meta name="description" content="{esc(p['desc'])}">
 <link rel="canonical" href="{esc(canon)}">
-<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="robots" content="{'noindex, nofollow' if p['key'] in HIDDEN else 'index, follow, max-image-preview:large'}">
 <meta name="theme-color" content="#058CC5">
 <meta property="og:type" content="{'product' if p['model'] else 'website'}">
 <meta property="og:site_name" content="OTRI">
@@ -328,6 +332,6 @@ for key, p in PAGES.items():
 today = date.today().isoformat()
 pri = {'index': '1.0', 'catalog': '0.9', 'dental': '0.9'}
 urls = ''.join(f"  <url><loc>{esc(BASE + p['url'])}</loc><lastmod>{today}</lastmod><priority>{pri.get(k, '0.8' if p['model'] else '0.7')}</priority></url>\n"
-               for k, p in PAGES.items())
+               for k, p in PAGES.items() if p['key'] not in HIDDEN)
 wr('sitemap.xml', f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}</urlset>\n')
 print('sitemap ok')
