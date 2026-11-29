@@ -43,7 +43,7 @@ jobs:
             --exclude 'Контент/' --exclude 'Сайт по ТЗ на основе Orion/' \
             --exclude 'CLAUDE.md' --exclude 'TZ_*.md' --exclude '.thumbnail' \
             --exclude 'meditation.dc.html' --exclude 'img/meditation/' \
-            --exclude '.claude/' --exclude '__pycache__/'
+            --exclude '.claude/' --exclude '__pycache__/' --exclude 'uploads/'
           du -sh _otri
 
       - name: Проверка папки
@@ -74,18 +74,20 @@ jobs:
 
       - name: Выкладка в httpdocs
         if: steps.ftp.outputs.ok == 'true'
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
-        with:
-          server: ${{ env.FTP_SERVER }}
-          protocol: ftps
-          username: ${{ secrets.OTRI_FTP_USERNAME }}
-          password: ${{ secrets.OTRI_FTP_PASSWORD }}
-          local-dir: _otri/
-          # FTP-учётка видит только httpdocs — это её корень
-          server-dir: ./
-          exclude: |
-            **/.git*
-            **/.git*/**
+        env:
+          FTP_USER: ${{ secrets.OTRI_FTP_USERNAME }}
+          LFTP_PASSWORD: ${{ secrets.OTRI_FTP_PASSWORD }}
+        # lftp: FTPS, повторы при обрывах соединения; FTP-учётка видит только httpdocs — это её корень.
+        # Заливаются все файлы сайта (перезапись), лишнее на сервере не удаляется.
+        run: |
+          sudo apt-get install -y -qq lftp >/dev/null
+          lftp -c "
+            set ftp:ssl-force true; set ftp:ssl-protect-data true; set ftp:ssl-protect-list true;
+            set ssl:verify-certificate true; set ftp:passive-mode true;
+            set net:max-retries 5; set net:reconnect-interval-base 5; set net:timeout 30;
+            open --user \"$FTP_USER\" --env-password ftp://$FTP_SERVER;
+            mirror -R --overwrite --no-perms --parallel=2 --verbose=1 --exclude-glob .git* _otri/ ./
+          "
 
       - name: Проверка живого сайта
         if: steps.ftp.outputs.ok == 'true'
