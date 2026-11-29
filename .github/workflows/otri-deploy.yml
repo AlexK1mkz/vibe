@@ -1,0 +1,97 @@
+# otri.kz: автовыкладка на Hoster.kz (Plesk).
+# Любое изменение в O3S.kz на main → сборка папки сайта без служебных файлов →
+# заливка в httpdocs по FTPS (только изменённые файлы) → проверка живого сайта.
+#
+# Прод-сборку (_build/build_prod.py) запускают локально перед push — здесь сайт заливается как есть.
+#
+# Нужны секреты репозитория (Settings → Secrets and variables → Actions):
+#   OTRI_FTP_USERNAME — отдельная FTP-учётка Plesk для otri.kz с домашней папкой /httpdocs (otri_deploy)
+#   OTRI_FTP_PASSWORD — её пароль
+# Без них сайт собирается, но не выкладывается.
+name: otri.kz → Hoster.kz
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'O3S.kz/**'
+      - '.github/workflows/otri-deploy.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: otri-deploy
+  cancel-in-progress: false
+
+env:
+  SITE_URL: https://otri.kz
+  FTP_SERVER: pkz55.hoster.kz
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Папка сайта без служебных файлов
+        run: |
+          mkdir -p _otri
+          rsync -a O3S.kz/ _otri/ \
+            --exclude 'BRT/' --exclude '_build/' --exclude '_ds/' \
+            --exclude 'Контент/' --exclude 'Сайт по ТЗ на основе Orion/' \
+            --exclude 'CLAUDE.md' --exclude 'TZ_*.md' --exclude '.thumbnail' \
+            --exclude 'meditation.dc.html' --exclude 'img/meditation/' \
+            --exclude '.claude/' --exclude '__pycache__/'
+          du -sh _otri
+
+      - name: Проверка папки
+        run: |
+          cd _otri
+          test -f index.html
+          test -f .htaccess
+          test -f robots.txt
+          test -f sitemap.xml
+          test -f vendor/react.production.min.js
+          # черновик OTRI meditation с временными фото не выкладывается
+          ! grep -rl 'data-temp-photo' --include='*.html' . || (echo "::error::На сайте есть временные фото (data-temp-photo)"; exit 1)
+
+      - name: Есть ли доступ к FTP
+        id: ftp
+        env:
+          FTP_USER: ${{ secrets.OTRI_FTP_USERNAME }}
+          FTP_PASS: ${{ secrets.OTRI_FTP_PASSWORD }}
+        run: |
+          if [ -z "$FTP_USER" ] || [ -z "$FTP_PASS" ]; then
+            echo "::warning::Сайт собран, но не выложен: не заданы секреты OTRI_FTP_USERNAME / OTRI_FTP_PASSWORD (см. шапку файла)"
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Выкладка в httpdocs
+        if: steps.ftp.outputs.ok == 'true'
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ env.FTP_SERVER }}
+          protocol: ftps
+          username: ${{ secrets.OTRI_FTP_USERNAME }}
+          password: ${{ secrets.OTRI_FTP_PASSWORD }}
+          local-dir: _otri/
+          # FTP-учётка видит только httpdocs — это её корень
+          server-dir: ./
+          exclude: |
+            **/.git*
+            **/.git*/**
+
+      - name: Проверка живого сайта
+        if: steps.ftp.outputs.ok == 'true'
+        run: |
+          sleep 5
+          for p in / dianel.dc.html; do
+            code=$(curl -s -o /tmp/page.html -w '%{http_code}' "$SITE_URL/$p")
+            echo "$p → HTTP $code"
+            test "$code" = 200
+            grep -q "OTRI" /tmp/page.html
+          done
