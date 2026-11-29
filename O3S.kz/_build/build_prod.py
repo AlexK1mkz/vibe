@@ -115,6 +115,10 @@ page('dianel', 'dianel.dc.html', '', 'dianel.dc.html',
      'Дианел-5122 — комплекс биорезонансной диагностики в Казахстане | OTRI',
      'Аппаратно-программный комплекс Дианел-5122 для NLS-диагностики и ВРТ-тестирования. Комплект из 14 позиций, обучение, гарантия 2 года. Цена по запросу.',
      'og-dianel', [ORG, crumbs(('Главная', ''), ('Каталог', 'catalog.dc.html'), ('Дианел-5122', 'dianel.dc.html'))])
+page('meditation', 'meditation.dc.html', '', 'meditation.dc.html',
+     'OTRI meditation — гарнитура для расслабления | OTRI',
+     'Беспроводная гарнитура OTRI meditation: спокойная музыка и мягкая стимуляция через ухо. Сеансы в приложении, демо перед покупкой, доставка по Казахстану.',
+     'og-meditation', [ORG, crumbs(('Главная', ''), ('OTRI meditation', 'meditation.dc.html'))])
 for i, m in enumerate(D['STERILIZERS']):
     url = 'o3s-16.dc.html?m=' + m['id']
     desc = f"{m['name']}: камера {m['chamber']} см, цикл {m['cycle']} мин, до 45 °C, 70 Вт. {('Цена от ' + fmt(m['price']) + '. ') if SHOW else 'Цена по запросу. '}Поставка под ключ, гарантия от 37 месяцев."

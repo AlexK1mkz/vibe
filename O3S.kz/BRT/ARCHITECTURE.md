@@ -25,7 +25,7 @@
 | Превью ссылок | `img/og/og-dianel.jpg` 1200×630 |
 | Заявки | Своя форма на каждой странице → `wa.me/77472268539?text=…` (общий `lead-form.dc.html` заточен под стерилизаторы и рециркуляторы, поэтому не трогали) |
 | Размещение | hoster.kz (otri.kz, Plesk `pkz55.hoster.kz`, папка `httpdocs`) и GitHub Pages |
-| Выкладка | Автоматически: push в `main` с изменениями в `O3S.kz/**` → `.github/workflows/otri-deploy.yml` → lftp по FTPS в `httpdocs` (учётка Plesk `otri_deploy`, секреты `OTRI_FTP_USERNAME` / `OTRI_FTP_PASSWORD`) → проверка https://otri.kz/ и `/dianel.dc.html`. Не выкладываются: `BRT/`, `_build/`, `_ds/`, `Контент/`, `uploads/`, `CLAUDE.md`, ТЗ, черновик meditation. При `data-temp-photo` на странице выкладка останавливается. Лишние файлы на сервере не удаляются. Ручной запуск: Actions → «otri.kz → Hoster.kz» → Run workflow |
+| Выкладка | Автоматически: push в `main` с изменениями в `O3S.kz/**` → `.github/workflows/otri-deploy.yml` → lftp по FTPS в `httpdocs` (учётка Plesk `otri_deploy`, секреты `OTRI_FTP_USERNAME` / `OTRI_FTP_PASSWORD`) → проверка https://otri.kz/ и `/dianel.dc.html`. Не выкладываются: `BRT/`, `_build/`, `_ds/`, `Контент/`, `uploads/`, `CLAUDE.md`, ТЗ. При `data-temp-photo` на странице выкладка останавливается. Лишние файлы на сервере не удаляются. Ручной запуск: Actions → «otri.kz → Hoster.kz» → Run workflow |
 
 **Стоимость: 0 ₸ в месяц сверх текущего хостинга.**
 
@@ -34,9 +34,9 @@
 | Файл | Что |
 |---|---|
 | `dianel.dc.html` | Страница «Дианел-5122», в меню и подвале |
-| `meditation.dc.html` | Страница OTRI meditation — **черновик**, не в меню, не в сборке, не в sitemap |
+| `meditation.dc.html` | Страница OTRI meditation, в меню, подвале, сборке и sitemap |
 | `img/brt/*.webp` | 15 фото «Дианел» (nelian.ru, с водяным знаком) |
-| `img/meditation/temp-bp-*.webp` | 4 временных фото BrainPatch, помечены `data-temp-photo="brainpatch"` |
+| `img/meditation/meditation-*.webp` | 3 фото, сгенерированы в Google Flow (Nano Banana), без логотипов |
 | `img/og/og-dianel.jpg` | Превью ссылок |
 | `header.dc.html`, `footer.dc.html` | Пункт «Дианел-5122» / «Комплекс Дианел-5122» |
 | `_build/build_prod.py`, `_build/kz_dict.py`, `.htaccess` | Регистрация страницы `dianel`, KZ-переводы и мета |
@@ -59,7 +59,7 @@ python _build/build_prod.py .
 
 - [x] Часть 1. Фото «Дианел» и каркас страницы
 - [x] Часть 2. Наполнение «Дианел»: описание, характеристики, комплект, обучение, документы, форма
-- [x] Часть 3. Страница OTRI meditation на временных фото (генерация Google Flow отложена: нужен вход в Google)
+- [x] Часть 3. Страница OTRI meditation; фото сгенерированы в Google Flow, страница выложена 2026-11-30
 - [x] Часть 4. Меню, подвал, KZ-перевод «Дианел», SEO и превью, пересборка
 
 ## Как выпустить OTRI meditation
