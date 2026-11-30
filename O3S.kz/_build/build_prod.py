@@ -83,7 +83,7 @@ def product(m, url, desc):
 PAGES = {}
 # Страницы на согласовании: открываются по прямой ссылке, но без меню, без sitemap и с noindex.
 # Чтобы выпустить — убрать ключ отсюда, добавить пункт в header.dc.html / footer.dc.html и пересобрать.
-HIDDEN = {'dianel', 'meditation'}
+HIDDEN = {'brt', 'meditation'}
 def page(key, file, query, url, title, desc, og, ld, model=None):
     PAGES[key] = dict(file=file, query=query, url=url, title=title, desc=desc, og=og, ld=[x for x in ld if x], model=model)
 
@@ -114,10 +114,10 @@ page('rent', 'rent.dc.html', '', 'rent.dc.html',
      'Аренда озонового стерилизатора OTRI для клиники — Астана, Алматы',
      'Аренда стерилизаторов OTRI S-16, S-36, S-40: гарантийный взнос, ежемесячный платёж, сервис включён. Доставка, монтаж и обучение.',
      'og-rent', [ORG, crumbs(('Главная', ''), ('Аренда', 'rent.dc.html'))])
-page('dianel', 'dianel.dc.html', '', 'dianel.dc.html',
-     'Дианел-5122 — комплекс биорезонансной диагностики в Казахстане | OTRI',
-     'Аппаратно-программный комплекс Дианел-5122 для NLS-диагностики и ВРТ-тестирования. Комплект из 14 позиций, обучение, гарантия 2 года. Цена по запросу.',
-     'og-dianel', [ORG, crumbs(('Главная', ''), ('Каталог', 'catalog.dc.html'), ('Дианел-5122', 'dianel.dc.html'))])
+page('brt', 'brt.dc.html', '', 'brt.dc.html',
+     'OTRI BRT — комплекс биорезонансной диагностики в Казахстане | OTRI',
+     'Аппаратно-программный комплекс OTRI BRT для NLS-диагностики и ВРТ-тестирования. Комплект из 14 позиций, обучение, гарантия 2 года. Цена по запросу.',
+     'og-brt', [ORG, crumbs(('Главная', ''), ('Каталог', 'catalog.dc.html'), ('OTRI BRT', 'brt.dc.html'))])
 page('meditation', 'meditation.dc.html', '', 'meditation.dc.html',
      'OTRI meditation — гарнитура для расслабления | OTRI',
      'Беспроводная гарнитура OTRI meditation: спокойная музыка и мягкая стимуляция через ухо. Сеансы в приложении, демо перед покупкой, доставка по Казахстану.',

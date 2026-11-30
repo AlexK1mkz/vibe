@@ -1,0 +1,23 @@
+# Файлы, которые выкладка удаляет с хостинга (пути от httpdocs, по одному в строке).
+# Нужен, потому что выкладка только добавляет и перезаписывает файлы, а не удаляет.
+# Отсутствующие на сервере файлы пропускаются. Строки с # — комментарии.
+
+# 2026-11-30: страница «Дианел-5122» переименована в OTRI BRT (brt.dc.html)
+dianel.dc.html
+_prerender/dianel--kz.html
+img/og/og-dianel.jpg
+img/brt/dianel-5122-komplex.webp
+img/brt/dianel-5122-priem.webp
+img/brt/dianel-5122-vrach.webp
+img/brt/dianel-5122-pribor.webp
+img/brt/dianel-5122-elektrody.webp
+img/brt/dianel-5122-pribor-2.webp
+img/brt/doc-ru-medizdelie.webp
+img/brt/doc-ce.webp
+img/brt/doc-deklaraciya-eaes.webp
+img/brt/doc-deklaraciya.webp
+img/brt/doc-po-dianel-2-1.webp
+img/brt/doc-po-dianel-ion.webp
+img/brt/doc-tovarny-znak.webp
+img/brt/otchet-organy.webp
+img/brt/otchet-ekspress.webp

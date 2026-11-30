@@ -77,22 +77,28 @@ jobs:
           FTP_USER: ${{ secrets.OTRI_FTP_USERNAME }}
           LFTP_PASSWORD: ${{ secrets.OTRI_FTP_PASSWORD }}
         # lftp: FTPS, повторы при обрывах соединения; FTP-учётка видит только httpdocs — это её корень.
-        # Заливаются все файлы сайта (перезапись), лишнее на сервере не удаляется.
+        # Заливаются все файлы сайта (перезапись). Лишнее на сервере удаляется только по списку
+        # O3S.kz/_build/deploy-delete.txt (сам список на сайт не попадает).
         run: |
           sudo apt-get install -y -qq lftp >/dev/null
-          lftp -c "
-            set ftp:ssl-force true; set ftp:ssl-protect-data true; set ftp:ssl-protect-list true;
-            set ssl:verify-certificate true; set ftp:passive-mode true;
-            set net:max-retries 5; set net:reconnect-interval-base 5; set net:timeout 30;
-            open --user \"$FTP_USER\" --env-password ftp://$FTP_SERVER;
-            mirror -R --overwrite --no-perms --parallel=2 --verbose=1 --exclude-glob .git* _otri/ ./
-          "
+          {
+            echo 'set ftp:ssl-force true; set ftp:ssl-protect-data true; set ftp:ssl-protect-list true;'
+            echo 'set ssl:verify-certificate true; set ftp:passive-mode true;'
+            echo 'set net:max-retries 5; set net:reconnect-interval-base 5; set net:timeout 30;'
+            echo "open --user \"$FTP_USER\" --env-password ftp://$FTP_SERVER"
+            echo 'mirror -R --overwrite --no-perms --parallel=2 --verbose=1 --exclude-glob .git* _otri/ ./'
+            grep -v '^\s*\(#\|$\)' O3S.kz/_build/deploy-delete.txt | grep -v '\.\.\|"' | while read -r f; do
+              echo "rm -f \"$f\""
+            done
+          } > /tmp/deploy.lftp
+          echo "Удаляется по списку: $(grep -c '^rm ' /tmp/deploy.lftp) файл(ов)"
+          lftp -f /tmp/deploy.lftp
 
       - name: Проверка живого сайта
         if: steps.ftp.outputs.ok == 'true'
         run: |
           sleep 5
-          for p in / dianel.dc.html; do
+          for p in / brt.dc.html meditation.dc.html; do
             code=$(curl -s -o /tmp/page.html -w '%{http_code}' "$SITE_URL/$p")
             echo "$p → HTTP $code"
             test "$code" = 200

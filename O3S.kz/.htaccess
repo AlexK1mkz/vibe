@@ -46,7 +46,7 @@ DirectoryIndex index.html
   RewriteCond %{QUERY_STRING} (?:^|&)lang=kz(?:&|$)
   RewriteRule ^recirculator\.dc\.html$ _prerender/recirculator--desktop-30--kz.html [L]
   RewriteCond %{QUERY_STRING} (?:^|&)lang=kz(?:&|$)
-  RewriteRule ^(catalog|contacts|dental|rent|dianel|meditation)\.dc\.html$ _prerender/$1--kz.html [L]
+  RewriteRule ^(catalog|contacts|dental|rent|brt|meditation)\.dc\.html$ _prerender/$1--kz.html [L]
   RewriteCond %{QUERY_STRING} (?:^|&)lang=kz(?:&|$)
   RewriteRule ^(index\.html)?$ _prerender/index--kz.html [L]
 
