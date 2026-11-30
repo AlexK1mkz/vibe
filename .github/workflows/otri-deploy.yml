@@ -98,9 +98,14 @@ jobs:
         if: steps.ftp.outputs.ok == 'true'
         run: |
           sleep 5
+          # до 3 попыток на страницу: хостинг изредка отдаёт неполный ответ сразу после заливки
           for p in / brt.dc.html meditation.dc.html; do
-            code=$(curl -s -o /tmp/page.html -w '%{http_code}' "$SITE_URL/$p")
-            echo "$p → HTTP $code"
-            test "$code" = 200
-            grep -q "OTRI" /tmp/page.html
+            ok=
+            for try in 1 2 3; do
+              code=$(curl -s -o /tmp/page.html -w '%{http_code}' "$SITE_URL/$p")
+              echo "$p → HTTP $code (попытка $try)"
+              if [ "$code" = 200 ] && grep -q "OTRI" /tmp/page.html; then ok=1; break; fi
+              sleep 10
+            done
+            test -n "$ok"
           done
