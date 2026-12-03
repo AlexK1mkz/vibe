@@ -30,3 +30,7 @@ img/brt/otri-brt-pribor-2.webp
 img/meditation/meditation-hero.webp
 img/meditation/meditation-headphones.webp
 img/meditation/meditation-man.webp
+
+# 2026-12-03: OTRI meditation — ролик «Электронный алкоголь» снят с сайта по просьбе заказчика
+video/otri-meditation.mp4
+img/meditation/otri-meditation-video-poster.webp

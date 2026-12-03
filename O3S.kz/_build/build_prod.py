@@ -104,8 +104,7 @@ faq = {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": f['q'],
 def _src_faq(f):
     src = rd(f); b = src.index('faq: [')
     return re.findall(r"\['([^']+)', '([^']+)'\]", src[b:src.index('].map', b)])
-MED_VIDEOS = [('otri-meditation', 'video-poster', 'OTRI meditation — как работают нейронаушники', 'PT1M26S'),
-              ('otri-meditation-report', 'poster-report', 'Репортаж с выставки', 'PT1M2S'),
+MED_VIDEOS = [('otri-meditation-report', 'poster-report', 'Репортаж с выставки', 'PT1M2S'),
               ('otri-meditation-innoprom', 'poster-innoprom', 'ИННОПРОМ-2023: замер состояния до и после', 'PT1M56S'),
               ('otri-meditation-reaction', 'poster-reaction', 'Первые впечатления посетителей', 'PT1M4S'),
               ('otri-meditation-review', 'poster-review', 'Отзыв после сеанса', 'PT30S')]

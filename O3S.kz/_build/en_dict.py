@@ -1301,8 +1301,8 @@ EN = {
   "No meditation skills needed: the neuro-headphones guide you.",
 "Смотрите в работе":
   "See it in action",
-"Создатели OTRI рассказывают о нейронаушниках и показывают, как ими пользоваться. Хотите попробовать сами — запишитесь на демо.":
-  "The creators of OTRI talk about the neuro-headphones and show how to use them. Want to try them yourself? Book a demo.",
+"Как посетители выставок пробуют нейронаушники и что говорят после сеанса. Хотите попробовать сами — запишитесь на демо.":
+  "How exhibition visitors try the neuro-headphones and what they say after a session. Want to try them yourself? Book a demo.",
 "Наденьте нейронаушники":
   "Put on the neuro-headphones",
 "Сядьте удобно и включите их.":
@@ -1365,8 +1365,8 @@ EN = {
 # --- OTRI meditation: видео
 "Смотреть видео":
   "Watch video",
-"1:26 · со звуком":
-  "1:26 · with sound",
+"1:02 · со звуком":
+  "1:02 · with sound",
 "Ещё видео с выставок":
   "More videos from exhibitions",
 "Репортаж с выставки":
