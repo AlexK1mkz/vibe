@@ -1,6 +1,6 @@
 # OTRI (otri.kz) — настройки для Apache / LiteSpeed (hoster.kz)
 AddDefaultCharset utf-8
-Options -Indexes
+Options -Indexes -MultiViews
 DirectoryIndex index.html
 
 <IfModule mod_mime.c>
@@ -34,44 +34,53 @@ DirectoryIndex index.html
   RewriteCond %{THE_REQUEST} \s/+_prerender/ [NC]
   RewriteRule ^ - [F,L]
 
-  # 4a. Казахская версия (?lang=kz): готовые снимки страниц на казахском
+  # 2b. Короткие адреса: старые *.dc.html → /catalog, /otri-s-36 и т.д. (301, язык ?lang= сохраняется).
+  #     THE_REQUEST — только адрес из браузера, внутренние переписывания ниже сюда не попадают.
+  RewriteRule ^(catalog|contacts|dental|rent|brt|meditation|otri-[a-z0-9-]+)/$ /$1 [R=301,L]
   RewriteCond %{QUERY_STRING} (?:^|&)lang=kz(?:&|$)
-  RewriteCond %{QUERY_STRING} (?:^|&)m=(s-16|s-36|s-40|s-85|s-250)(?:&|$)
-  RewriteRule ^o3s-16\.dc\.html$ _prerender/o3s-16--%1--kz.html [L]
+  RewriteCond %{THE_REQUEST} \s/+(?:o3s-16|recirculator)\.dc\.html\?(?:\S*&)?m=([a-z0-9-]+) [NC]
+  RewriteRule ^ /otri-%1?lang=kz [R=301,L]
+  RewriteCond %{QUERY_STRING} (?:^|&)lang=en(?:&|$)
+  RewriteCond %{THE_REQUEST} \s/+(?:o3s-16|recirculator)\.dc\.html\?(?:\S*&)?m=([a-z0-9-]+) [NC]
+  RewriteRule ^ /otri-%1?lang=en [R=301,L]
+  RewriteCond %{THE_REQUEST} \s/+(?:o3s-16|recirculator)\.dc\.html\?(?:\S*&)?m=([a-z0-9-]+) [NC]
+  RewriteRule ^ /otri-%1? [R=301,L]
+  RewriteCond %{THE_REQUEST} \s/+o3s-16\.dc\.html[\s?] [NC]
+  RewriteRule ^ /otri-s-16 [R=301,L]
+  RewriteCond %{THE_REQUEST} \s/+recirculator\.dc\.html[\s?] [NC]
+  RewriteRule ^ /otri-desktop-30 [R=301,L]
+  RewriteCond %{THE_REQUEST} \s/+(catalog|contacts|dental|rent|brt|meditation)\.dc\.html[\s?] [NC]
+  RewriteRule ^ /%1 [R=301,L]
+
+  # 4a. Казахская версия (?lang=kz): готовые снимки страниц
   RewriteCond %{QUERY_STRING} (?:^|&)lang=kz(?:&|$)
-  RewriteRule ^o3s-16\.dc\.html$ _prerender/o3s-16--s-16--kz.html [L]
+  RewriteRule ^otri-(s-16|s-36|s-40|s-85|s-250)$ _prerender/o3s-16--$1--kz.html [L]
   RewriteCond %{QUERY_STRING} (?:^|&)lang=kz(?:&|$)
-  RewriteCond %{QUERY_STRING} (?:^|&)m=(desktop-30|desktop-60)(?:&|$)
-  RewriteRule ^recirculator\.dc\.html$ _prerender/recirculator--%1--kz.html [L]
+  RewriteRule ^otri-(desktop-30|desktop-60)$ _prerender/recirculator--$1--kz.html [L]
   RewriteCond %{QUERY_STRING} (?:^|&)lang=kz(?:&|$)
-  RewriteRule ^recirculator\.dc\.html$ _prerender/recirculator--desktop-30--kz.html [L]
-  RewriteCond %{QUERY_STRING} (?:^|&)lang=kz(?:&|$)
-  RewriteRule ^(catalog|contacts|dental|rent|brt|meditation)\.dc\.html$ _prerender/$1--kz.html [L]
+  RewriteRule ^(catalog|contacts|dental|rent|brt|meditation)$ _prerender/$1--kz.html [L]
   RewriteCond %{QUERY_STRING} (?:^|&)lang=kz(?:&|$)
   RewriteRule ^(index\.html)?$ _prerender/index--kz.html [L]
 
-  # 4b. Английская версия (?lang=en): готовые снимки страниц на английском
+  # 4b. Английская версия (?lang=en): готовые снимки страниц
   RewriteCond %{QUERY_STRING} (?:^|&)lang=en(?:&|$)
-  RewriteCond %{QUERY_STRING} (?:^|&)m=(s-16|s-36|s-40|s-85|s-250)(?:&|$)
-  RewriteRule ^o3s-16\.dc\.html$ _prerender/o3s-16--%1--en.html [L]
+  RewriteRule ^otri-(s-16|s-36|s-40|s-85|s-250)$ _prerender/o3s-16--$1--en.html [L]
   RewriteCond %{QUERY_STRING} (?:^|&)lang=en(?:&|$)
-  RewriteRule ^o3s-16\.dc\.html$ _prerender/o3s-16--s-16--en.html [L]
+  RewriteRule ^otri-(desktop-30|desktop-60)$ _prerender/recirculator--$1--en.html [L]
   RewriteCond %{QUERY_STRING} (?:^|&)lang=en(?:&|$)
-  RewriteCond %{QUERY_STRING} (?:^|&)m=(desktop-30|desktop-60)(?:&|$)
-  RewriteRule ^recirculator\.dc\.html$ _prerender/recirculator--%1--en.html [L]
-  RewriteCond %{QUERY_STRING} (?:^|&)lang=en(?:&|$)
-  RewriteRule ^recirculator\.dc\.html$ _prerender/recirculator--desktop-30--en.html [L]
-  RewriteCond %{QUERY_STRING} (?:^|&)lang=en(?:&|$)
-  RewriteRule ^(catalog|contacts|dental|rent|brt|meditation)\.dc\.html$ _prerender/$1--en.html [L]
+  RewriteRule ^(catalog|contacts|dental|rent|brt|meditation)$ _prerender/$1--en.html [L]
   RewriteCond %{QUERY_STRING} (?:^|&)lang=en(?:&|$)
   RewriteRule ^(index\.html)?$ _prerender/index--en.html [L]
 
-  # 4. Готовые снимки страниц моделей: поисковики и мессенджеры получают свою страницу на каждую модель
-  RewriteCond %{QUERY_STRING} (?:^|&)m=(s-36|s-40|s-85|s-250)(?:&|$)
-  RewriteRule ^o3s-16\.dc\.html$ _prerender/o3s-16--%1.html [L]
-  RewriteCond %{QUERY_STRING} (?:^|&)m=(desktop-60)(?:&|$)
-  RewriteRule ^recirculator\.dc\.html$ _prerender/recirculator--%1.html [L]
+  # 4c. Русская версия: короткий адрес → файл страницы (модели — готовые снимки)
+  RewriteRule ^otri-s-16$ o3s-16.dc.html [L]
+  RewriteRule ^otri-(s-36|s-40|s-85|s-250)$ _prerender/o3s-16--$1.html [L]
+  RewriteRule ^otri-desktop-30$ recirculator.dc.html [L]
+  RewriteRule ^otri-desktop-60$ _prerender/recirculator--desktop-60.html [L]
+  RewriteRule ^(catalog|contacts|dental|rent|brt|meditation)$ $1.dc.html [L]
 </IfModule>
+
+ErrorDocument 404 /404.html
 
 # Сжатие
 <IfModule mod_deflate.c>

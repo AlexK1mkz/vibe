@@ -63,6 +63,7 @@ gen_i18n()
 # Версия файлов перевода: меняется при любом изменении — браузеры не берут старые i18n*.js из кэша
 import hashlib
 I18N_V = hashlib.md5(b''.join(open(os.path.join(ROOT, f), 'rb').read() for f in ('i18n.js', 'i18n-kz.js', 'i18n-en.js'))).hexdigest()[:8]
+MOTION_V = hashlib.md5(open(os.path.join(ROOT, 'motion.js'), 'rb').read()).hexdigest()[:8]
 fmt = lambda n: f'{n:,}'.replace(',', ' ') + ' ₸'
 SHOW = bool(D['CONFIG'].get('showPrices'))  # цены в мета-тегах, JSON-LD и превью — по тому же флагу, что на сайте
 ster = {m['id']: m for m in D['STERILIZERS']}
@@ -70,7 +71,8 @@ recs = {m['id']: m for m in D['RECIRCULATORS']}
 ORG_ID = BASE + '#org'
 
 ORG = {"@type": "Organization", "@id": ORG_ID, "name": "OTRI", "legalName": "ТОО «OTRI»", "url": BASE,
-       "logo": BASE + "icon-512.png", "sameAs": ["https://www.instagram.com/otri_kz/"], "email": "info@otri.kz", "telephone": "+7 747 226 85 39", "taxID": D['LEGAL']['bin'],
+       "logo": BASE + "icon-512.png", "sameAs": ["https://www.instagram.com/otri_kz/"], "email": "info@otri.kz", "telephone": "+7 747 226 85 39", "taxID": D['LEGAL']['bin'], "areaServed": "KZ",
+       "contactPoint": {"@type": "ContactPoint", "telephone": "+7 747 226 85 39", "contactType": "sales", "areaServed": "KZ", "availableLanguage": ["ru", "kk", "en"]},
        "address": {"@type": "PostalAddress", "streetAddress": "пр. Кабанбай батыра, 11, нп 43", "addressLocality": "Астана",
                    "postalCode": "010000", "addressCountry": "KZ"}}
 
@@ -98,51 +100,67 @@ def page(key, file, query, url, title, desc, og, ld, model=None):
 
 faq = {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": f['q'],
         "acceptedAnswer": {"@type": "Answer", "text": f['a']}} for f in D['FAQ']]}
+# OTRI meditation: видео (VideoObject — превью в Google Видео) и вопросы-ответы со страницы
+def _src_faq(f):
+    src = rd(f); b = src.index('faq: [')
+    return re.findall(r"\['([^']+)', '([^']+)'\]", src[b:src.index('].map', b)])
+MED_VIDEOS = [('otri-meditation', 'video-poster', 'OTRI meditation — как работают нейронаушники', 'PT1M26S'),
+              ('otri-meditation-report', 'poster-report', 'Репортаж с выставки', 'PT1M2S'),
+              ('otri-meditation-innoprom', 'poster-innoprom', 'ИННОПРОМ-2023: замер состояния до и после', 'PT1M56S'),
+              ('otri-meditation-reaction', 'poster-reaction', 'Первые впечатления посетителей', 'PT1M4S'),
+              ('otri-meditation-review', 'poster-review', 'Отзыв после сеанса', 'PT30S')]
+MED_LD = [{"@type": "VideoObject", "name": t, "description": t,
+           "thumbnailUrl": BASE + 'img/meditation/' + (('otri-meditation-' + po) if po == 'video-poster' else po) + '.webp',
+           "contentUrl": BASE + 'video/' + f + '.mp4', "uploadDate": '2026-12-03T09:20:00+05:00', "duration": du,
+           "publisher": {"@id": ORG_ID}} for f, po, t, du in MED_VIDEOS]
+MED_LD.append({"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q,
+               "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in _src_faq('meditation.dc.html')]})
+
 page('index', 'index.html', '', '',
      'Озоновые стерилизаторы и рециркуляторы OTRI — производитель в Казахстане',
      'Низкотемпературная стерилизация за 30–70 мин при до 45 °C. Регистрационное удостоверение РК. Монтаж и обучение включены.' + (' Рециркуляторы от 65 000 ₸.' if SHOW else ' УФ-рециркуляторы для воздуха.'),
      'og-home', [ORG, {"@type": "WebSite", "name": "OTRI", "url": BASE, "inLanguage": "ru", "publisher": {"@id": ORG_ID}}, faq])
-page('catalog', 'catalog.dc.html', '', 'catalog.dc.html',
+page('catalog', 'catalog.dc.html', '', 'catalog',
      'Каталог OTRI: озоновые стерилизаторы OTRI S и УФ-рециркуляторы OTRI Desktop',
      '5 озоновых стерилизаторов OTRI S от 16 до 250 л и 2 бактерицидных рециркулятора OTRI Desktop' + (' от 65 000 ₸' if SHOW else '') + '. Регистрационное удостоверение РК, поставка под ключ.',
-     'og-catalog', [ORG, crumbs(('Главная', ''), ('Каталог', 'catalog.dc.html')),
+     'og-catalog', [ORG, crumbs(('Главная', ''), ('Каталог', 'catalog')),
                     {"@type": "ItemList", "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": m['name'],
-                     "url": BASE + ('o3s-16.dc.html?m=' if m['category'] == 'sterilizer' else 'recirculator.dc.html?m=') + m['id']}
+                     "url": BASE + 'otri-' + m['id']}
                      for i, m in enumerate(D['STERILIZERS'] + D['RECIRCULATORS'])]}])
-page('contacts', 'contacts.dc.html', '', 'contacts.dc.html',
+page('contacts', 'contacts.dc.html', '', 'contacts',
      'Контакты OTRI — Астана, пр. Кабанбай батыра, 11 | +7 747 226 85 39',
      'Телефон и WhatsApp +7 747 226 85 39, info@otri.kz. г. Астана, пр. Кабанбай батыра, 11, нп 43. Реквизиты ТОО «OTRI».',
      'og-contacts', [ORG, {"@type": "LocalBusiness", "@id": BASE + "#place", "name": "OTRI", "image": BASE + "img/og/og-contacts.jpg",
                            "telephone": "+7 747 226 85 39", "email": "info@otri.kz", "url": BASE, "address": ORG['address'], "parentOrganization": {"@id": ORG_ID}},
-                     crumbs(('Главная', ''), ('Контакты', 'contacts.dc.html'))])
-page('dental', 'dental.dc.html', '', 'dental.dc.html',
+                     crumbs(('Главная', ''), ('Контакты', 'contacts'))])
+page('dental', 'dental.dc.html', '', 'dental',
      'Озоновый стерилизатор для стоматологии в Астане и Алматы — OTRI S-16',
      'OTRI S-16 для стоматологического кабинета: цикл 30 минут, до 45 °C, прозрачная камера, РУ РК. Комплект «Кабинет под ключ» с рециркулятором OTRI Desktop 30.',
-     'og-dental', [ORG, crumbs(('Главная', ''), ('Стоматологиям', 'dental.dc.html'))])
-page('rent', 'rent.dc.html', '', 'rent.dc.html',
+     'og-dental', [ORG, crumbs(('Главная', ''), ('Стоматологиям', 'dental'))])
+page('rent', 'rent.dc.html', '', 'rent',
      'Аренда озонового стерилизатора OTRI для клиники — Астана, Алматы',
      'Аренда стерилизаторов OTRI S-16, S-36, S-40: гарантийный взнос, ежемесячный платёж, сервис включён. Доставка, монтаж и обучение.',
-     'og-rent', [ORG, crumbs(('Главная', ''), ('Аренда', 'rent.dc.html'))])
-page('brt', 'brt.dc.html', '', 'brt.dc.html',
+     'og-rent', [ORG, crumbs(('Главная', ''), ('Аренда', 'rent'))])
+page('brt', 'brt.dc.html', '', 'brt',
      'OTRI BRT — комплекс биорезонансной диагностики в Казахстане | OTRI',
      'Аппаратно-программный комплекс OTRI BRT для NLS-диагностики и ВРТ-тестирования. Комплект из 14 позиций, обучение, гарантия 2 года. Цена по запросу.',
-     'og-brt', [ORG, crumbs(('Главная', ''), ('Каталог', 'catalog.dc.html'), ('OTRI BRT', 'brt.dc.html'))])
-page('meditation', 'meditation.dc.html', '', 'meditation.dc.html',
+     'og-brt', [ORG, crumbs(('Главная', ''), ('Каталог', 'catalog'), ('OTRI BRT', 'brt'))])
+page('meditation', 'meditation.dc.html', '', 'meditation',
      'OTRI meditation — нейронаушники для расслабления | OTRI',
      'Нейронаушники OTRI meditation — разработка OTRI из Казахстана: спокойная музыка и мягкая стимуляция через ухо. Демо перед покупкой, доставка по Казахстану.',
-     'og-meditation', [ORG, crumbs(('Главная', ''), ('OTRI meditation', 'meditation.dc.html'))])
+     'og-meditation', [ORG, crumbs(('Главная', ''), ('OTRI meditation', 'meditation'))] + MED_LD)
 for i, m in enumerate(D['STERILIZERS']):
-    url = 'o3s-16.dc.html?m=' + m['id']
+    url = 'otri-' + m['id']
     desc = f"{m['name']}: камера {m['chamber']} см, цикл {m['cycle']} мин, до 45 °C, 70 Вт. {('Цена от ' + fmt(m['price']) + '. ') if SHOW else 'Цена по запросу. '}Поставка под ключ, гарантия от 37 месяцев."
     page('ster-' + m['id'], 'o3s-16.dc.html', '' if i == 0 else '?m=' + m['id'], url,
          f"Озоновый стерилизатор {m['name']}, {m['vol']} л — цена в Казахстане", desc, 'og-' + m['id'],
-         [ORG, product(m, url, m.get('desc') or desc), crumbs(('Главная', ''), ('Каталог', 'catalog.dc.html'), (m['name'], url))], model=m['id'])
+         [ORG, product(m, url, m.get('desc') or desc), crumbs(('Главная', ''), ('Каталог', 'catalog'), (m['name'], url))], model=m['id'])
 for i, m in enumerate(D['RECIRCULATORS']):
-    url = 'recirculator.dc.html?m=' + m['id']
+    url = 'otri-' + m['id']
     desc = f"Закрытый бактерицидный УФ-рециркулятор {m['name']} для помещений до {m['area']} м², {m['lamps']} лампы. {(fmt(m['price']) + ' без НДС, д') if SHOW else 'Д'}оставка включена, гарантия 12 месяцев."
     page('rec-' + m['id'], 'recirculator.dc.html', '' if i == 0 else '?m=' + m['id'], url,
          f"Бактерицидный рециркулятор {m['name']} до {m['area']} м² — {fmt(m['price']) if SHOW else 'цена по запросу'}", desc, 'og-' + m['id'],
-         [ORG, product(m, url, desc), crumbs(('Главная', ''), ('Каталог', 'catalog.dc.html'), (m['name'], url))], model=m['id'])
+         [ORG, product(m, url, desc), crumbs(('Главная', ''), ('Каталог', 'catalog'), (m['name'], url))], model=m['id'])
 
 # ---------- KZ-варианты всех страниц ----------
 def kz_url(u):
@@ -162,7 +180,7 @@ for key in list(PAGES):
         p['desc'] = f"{m['name']} жабық бактерицидті УК-рециркуляторы, {m['area']} м² дейінгі үй-жайларға, {m['lamps']} шам. " + ((fmt(m['price']) + ' ҚҚС-сыз, ж') if SHOW else 'Ж') + 'еткізу кіреді, кепілдік 12 ай.'
     p['query'] = (p['query'] + '&lang=kz') if p['query'] else ('?m=' + p['model'] + '&lang=kz' if p['model'] else '?lang=kz')
     p['url'] = kz_url(p['url']); p['lang'] = 'kz'; p['ru_url'] = PAGES[key]['url']
-    p['ld'] = kz_ld(p['ld'])
+    p['ld'] = [dict(x, inLanguage='kk') if x.get('@type') == 'WebSite' else x for x in kz_ld(p['ld'])]
     PAGES[key + '@kz'] = p
 # ---------- EN-варианты всех страниц ----------
 def en_url(u):
@@ -182,14 +200,14 @@ for key in [k for k in PAGES if '@' not in k]:
         p['desc'] = f"{m['name']} closed-type bactericidal UV recirculator for rooms up to {m['area']} m², {m['lamps']} lamps. " + ((fmt(m['price']) + ' excl. VAT, d') if SHOW else 'D') + 'elivery included, 12-month warranty.'
     p['query'] = (p['query'] + '&lang=en') if p['query'] else ('?m=' + p['model'] + '&lang=en' if p['model'] else '?lang=en')
     p['url'] = en_url(p['url']); p['lang'] = 'en'; p['ru_url'] = PAGES[key]['url']
-    p['ld'] = en_ld(p['ld'])
+    p['ld'] = [dict(x, inLanguage='en') if x.get('@type') == 'WebSite' else x for x in en_ld(p['ld'])]
     PAGES[key + '@en'] = p
 for key, p in PAGES.items():
     if '@' not in key: p['lang'] = 'ru'; p['ru_url'] = p['url']
     p['key'] = key.split('@')[0]
 
 # ---------- 1. снять прошлую обвязку ----------
-HEAD_SRC = '<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<script src="./i18n.js"></script>\n<script src="./support.js"></script>\n</head>'
+HEAD_SRC = '<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<script src="./i18n.js"></script>\n<script src="./motion.js"></script>\n<script src="./support.js"></script>\n</head>'
 def strip(s):
     s = re.sub(r'<head>.*?</head>', HEAD_SRC, s, count=1, flags=re.S)
     s = re.sub(r'<!--ssr:start-->.*?<!--ssr:end-->\s*', '', s, flags=re.S)
@@ -221,6 +239,7 @@ try:
                 u = r.request.url
                 if 'unpkg.com/react-dom' in u: return r.fulfill(path=f'{VENDOR}/react-dom.production.min.js', content_type='application/javascript')
                 if 'unpkg.com/react@' in u: return r.fulfill(path=f'{VENDOR}/react.production.min.js', content_type='application/javascript')
+                if 'motion.js' in u: return r.abort()  # снимок — без анимаций и служебных классов
                 return r.continue_() if u.startswith('http://127.0.0.1') else r.abort()
             pg.route('**/*', route)
             pg.goto(f"http://127.0.0.1:8765/{pg_['file']}{pg_['query']}", wait_until='networkidle')
@@ -253,7 +272,7 @@ SWAP_CSS = ('x-dc{display:none!important}'
             'html.dc-live #ssr{display:none}html.ssr-stale #ssr{visibility:hidden}')
 
 SWAP_JS = """(function(){var d=document,h=d.documentElement,ssr=d.getElementById('ssr');if(!ssr)return;
-var want=ssr.getAttribute('data-model'),q=null;try{q=new URLSearchParams(location.search).get('m')}catch(e){}
+var want=ssr.getAttribute('data-model'),q=null;try{q=new URLSearchParams(location.search).get('m')||((location.pathname.match(/otri-((?:s|desktop)-\d+)\/?$/)||[])[1])||null}catch(e){}
 if(want&&q&&q!==want)h.classList.add('ssr-stale');
 var need=ssr.textContent.length*0.9,done=0;
 function live(){if(done)return;done=1;var y=window.scrollY;h.classList.add('dc-live');h.classList.remove('ssr-stale');ssr.parentNode&&ssr.parentNode.removeChild(ssr);window.scrollTo(0,y);mo.disconnect()}
@@ -279,6 +298,7 @@ def build_head(p, styles):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>window.OTRI_I18N_V="{I18N_V}"</script>
 <script src="i18n.js?v={I18N_V}"></script>
+<script src="motion.js?v={MOTION_V}"></script>
 <title>{esc(p['title'])}</title>
 <meta name="description" content="{esc(p['desc'])}">
 <link rel="canonical" href="{esc(canon)}">
@@ -363,7 +383,11 @@ for key, p in PAGES.items():
 # ---------- 4. sitemap ----------
 today = date.today().isoformat()
 pri = {'index': '1.0', 'catalog': '0.9', 'dental': '0.9'}
-urls = ''.join(f"  <url><loc>{esc(BASE + p['url'])}</loc><lastmod>{today}</lastmod><priority>{pri.get(k, '0.8' if p['model'] else '0.7')}</priority></url>\n"
+def _alts(p):
+    r = p['ru_url']
+    return ''.join(f'<xhtml:link rel="alternate" hreflang="{h}" href="{esc(BASE + u)}"/>'
+                   for h, u in (('ru', r), ('kk', kz_url(r)), ('en', en_url(r)), ('x-default', r)))
+urls = ''.join(f"  <url><loc>{esc(BASE + p['url'])}</loc><lastmod>{today}</lastmod><priority>{pri.get(k, '0.8' if p['model'] else '0.7')}</priority>{_alts(p)}</url>\n"
                for k, p in PAGES.items() if p['key'] not in HIDDEN)
-wr('sitemap.xml', f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}</urlset>\n')
+wr('sitemap.xml', f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n{urls}</urlset>\n')
 print('sitemap ok')

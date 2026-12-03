@@ -99,7 +99,7 @@ jobs:
         run: |
           sleep 5
           # до 3 попыток на страницу: хостинг изредка отдаёт неполный ответ сразу после заливки
-          for p in / brt.dc.html meditation.dc.html; do
+          for p in / catalog meditation brt otri-s-36 "meditation?lang=en"; do
             ok=
             for try in 1 2 3; do
               code=$(curl -s -o /tmp/page.html -w '%{http_code}' "$SITE_URL/$p")

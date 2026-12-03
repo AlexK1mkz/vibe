@@ -4,7 +4,7 @@
     {
       "name": "otri-local",
       "runtimeExecutable": "python",
-      "runtimeArgs": ["-m", "http.server", "8790", "--bind", "127.0.0.1", "--directory", "F:/github/vibe/O3S.kz"],
+      "runtimeArgs": ["F:/github/vibe/O3S.kz/_build/serve.py", "8790"],
       "port": 8790
     }
   ]

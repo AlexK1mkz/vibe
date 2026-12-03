@@ -219,4 +219,8 @@ export const pick = (detail) => {
   if (f) window.scrollTo({ top: f.getBoundingClientRect().top + window.scrollY - 84, behavior: 'smooth' });
 };
 
-export const getParam = (k) => { try { return new URLSearchParams(window.location.search).get(k); } catch (e) { return null; } };
+// ?m=s-36 или короткий адрес /otri-s-36 (см. .htaccess)
+export const getParam = (k) => { try {
+  const v = new URLSearchParams(window.location.search).get(k); if (v != null) return v;
+  if (k === 'm') { const mm = window.location.pathname.match(/\/otri-((?:s|desktop)-\d+)\/?$/); if (mm) return mm[1]; }
+  return null; } catch (e) { return null; } };

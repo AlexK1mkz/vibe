@@ -1385,6 +1385,14 @@ EN = {
   "Feedback after a session",
 "Смотреть видео: Отзыв после сеанса":
   "Watch video: Feedback after a session",
+"OTRI meditation — как работают нейронаушники":
+    "OTRI meditation — how the neuro-headphones work",
+"OTRI meditation в деле":
+    "OTRI meditation in action",
+"Предыдущее фото":
+    "Previous photo",
+"Следующее фото":
+    "Next photo",
 }
 
 # Регулярные правила для собранных из частей строк: (шаблон, замена). Применяются после словаря.
