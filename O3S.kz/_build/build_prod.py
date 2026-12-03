@@ -83,7 +83,7 @@ def product(m, url, desc):
 PAGES = {}
 # Страницы на согласовании: открываются по прямой ссылке, но без меню, без sitemap и с noindex.
 # Чтобы выпустить — убрать ключ отсюда, добавить пункт в header.dc.html / footer.dc.html и пересобрать.
-HIDDEN = {'brt', 'meditation'}
+HIDDEN = {'brt'}
 def page(key, file, query, url, title, desc, og, ld, model=None):
     PAGES[key] = dict(file=file, query=query, url=url, title=title, desc=desc, og=og, ld=[x for x in ld if x], model=model)
 
