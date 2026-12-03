@@ -24,5 +24,7 @@
   if (LANG === 'ru') return;
   document.documentElement.lang = LANG === 'kz' ? 'kk' : 'en';
   // Словарь и перевод грузим только для нерусской версии
-  document.write('<script src="i18n-' + LANG + '.js"><\/script>');
+  // ?v= — версия из сборки (build_prod.py), чтобы браузер не брал старый словарь из кэша
+  var V = window.OTRI_I18N_V ? '?v=' + window.OTRI_I18N_V : '';
+  document.write('<script src="i18n-' + LANG + '.js' + V + '"><\/script>');
 })();
