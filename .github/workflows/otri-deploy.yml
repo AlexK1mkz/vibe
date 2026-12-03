@@ -40,7 +40,7 @@ jobs:
           mkdir -p _otri
           rsync -a O3S.kz/ _otri/ \
             --exclude 'BRT/' --exclude '_build/' --exclude '_ds/' \
-            --exclude 'Контент/' --exclude 'Сайт по ТЗ на основе Orion/' \
+            --exclude 'Контент/' --exclude 'Сайт по ТЗ на основе Orion/' --exclude 'Наушники/' \
             --exclude 'CLAUDE.md' --exclude 'TZ_*.md' --exclude '.thumbnail' \
             --exclude '.claude/' --exclude '__pycache__/' --exclude 'uploads/'
           du -sh _otri

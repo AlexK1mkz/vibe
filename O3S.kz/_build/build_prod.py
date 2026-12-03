@@ -119,8 +119,8 @@ page('brt', 'brt.dc.html', '', 'brt.dc.html',
      'Аппаратно-программный комплекс OTRI BRT для NLS-диагностики и ВРТ-тестирования. Комплект из 14 позиций, обучение, гарантия 2 года. Цена по запросу.',
      'og-brt', [ORG, crumbs(('Главная', ''), ('Каталог', 'catalog.dc.html'), ('OTRI BRT', 'brt.dc.html'))])
 page('meditation', 'meditation.dc.html', '', 'meditation.dc.html',
-     'OTRI meditation — гарнитура для расслабления | OTRI',
-     'Беспроводная гарнитура OTRI meditation: спокойная музыка и мягкая стимуляция через ухо. Сеансы в приложении, демо перед покупкой, доставка по Казахстану.',
+     'OTRI meditation — нейронаушники для расслабления | OTRI',
+     'Нейронаушники OTRI meditation — разработка OTRI из Казахстана: спокойная музыка и мягкая стимуляция через ухо. Демо перед покупкой, доставка по Казахстану.',
      'og-meditation', [ORG, crumbs(('Главная', ''), ('OTRI meditation', 'meditation.dc.html'))])
 for i, m in enumerate(D['STERILIZERS']):
     url = 'o3s-16.dc.html?m=' + m['id']

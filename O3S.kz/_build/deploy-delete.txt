@@ -25,3 +25,8 @@ img/brt/otchet-ekspress.webp
 # 2026-11-30: фото OTRI BRT с водяным знаком nelian.ru заменены сгенерированными (Google Flow)
 img/brt/otri-brt-vrach.webp
 img/brt/otri-brt-pribor-2.webp
+
+# 2026-12-03: OTRI meditation — фото из Google Flow (выдуманная модель) заменены фото и видео заказчика
+img/meditation/meditation-hero.webp
+img/meditation/meditation-headphones.webp
+img/meditation/meditation-man.webp
