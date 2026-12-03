@@ -1362,6 +1362,29 @@ EN = {
   "1–1459 cNp",
 "2–11 мкА":
   "2–11 µA",
+# --- OTRI meditation: видео
+"Смотреть видео":
+  "Watch video",
+"1:26 · со звуком":
+  "1:26 · with sound",
+"Ещё видео с выставок":
+  "More videos from exhibitions",
+"Репортаж с выставки":
+  "Exhibition report",
+"Смотреть видео: Репортаж с выставки":
+  "Watch video: Exhibition report",
+"ИННОПРОМ-2023: замер состояния до и после":
+  "INNOPROM-2023: state measured before and after",
+"Смотреть видео: ИННОПРОМ-2023: замер состояния до и после":
+  "Watch video: INNOPROM-2023: state measured before and after",
+"Первые впечатления посетителей":
+  "Visitors' first impressions",
+"Смотреть видео: Первые впечатления посетителей":
+  "Watch video: Visitors' first impressions",
+"Отзыв после сеанса":
+  "Feedback after a session",
+"Смотреть видео: Отзыв после сеанса":
+  "Watch video: Feedback after a session",
 }
 
 # Регулярные правила для собранных из частей строк: (шаблон, замена). Применяются после словаря.

@@ -60,6 +60,9 @@ def gen_i18n():
               'window.OTRI_RULES=' + json.dumps(rules, ensure_ascii=False) + ';\n' + engine)
         wr(f'i18n-{lang}.js', js)
 gen_i18n()
+# Версия файлов перевода: меняется при любом изменении — браузеры не берут старые i18n*.js из кэша
+import hashlib
+I18N_V = hashlib.md5(b''.join(open(os.path.join(ROOT, f), 'rb').read() for f in ('i18n.js', 'i18n-kz.js', 'i18n-en.js'))).hexdigest()[:8]
 fmt = lambda n: f'{n:,}'.replace(',', ' ') + ' ₸'
 SHOW = bool(D['CONFIG'].get('showPrices'))  # цены в мета-тегах, JSON-LD и превью — по тому же флагу, что на сайте
 ster = {m['id']: m for m in D['STERILIZERS']}
@@ -274,7 +277,8 @@ def build_head(p, styles):
     return f"""<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<script src="i18n.js"></script>
+<script>window.OTRI_I18N_V="{I18N_V}"</script>
+<script src="i18n.js?v={I18N_V}"></script>
 <title>{esc(p['title'])}</title>
 <meta name="description" content="{esc(p['desc'])}">
 <link rel="canonical" href="{esc(canon)}">
