@@ -1,15 +1,16 @@
-/* Сгенерировано _build/build_prod.py из _build/kz_dict.py + _build/i18n_engine.js — не править вручную. */
+/* Сгенерировано _build/build_prod.py из _build/kz_dict.py или _build/en_dict.py + _build/i18n_engine.js — не править вручную. */
 (function () {
-  var withLang = function (href, kz) {
+  var LANG = window.OTRI_I18N_LANG || 'kz';
+  var withLang = function (href) {
     try {
       var u = new URL(href, location.href);
       if (u.origin !== location.origin) return href;
-      if (kz) u.searchParams.set('lang', 'kz'); else u.searchParams.delete('lang');
+      u.searchParams.set('lang', LANG);
       var out = u.pathname.split('/').pop() + u.search + u.hash;
       return out || './' + u.search + u.hash;
     } catch (e) { return href; }
   };
-  var D = window.OTRI_KZ || {}, RULES = (window.OTRI_KZ_RULES || []).map(function (r) { return [new RegExp(r[0], 'g'), r[1]]; });
+  var D = window.OTRI_DICT || {}, RULES = (window.OTRI_RULES || []).map(function (r) { return [new RegExp(r[0], 'g'), r[1]]; });
   var L = 'А-Яа-яЁёӘәҒғҚқҢңӨөҰұҮүҺһІіA-Za-z';
   var keys = Object.keys(D).filter(function (k) { return k.length >= 4 && D[k] !== k; }).sort(function (a, b) { return b.length - a.length; });
   var esc = function (s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); };
@@ -31,8 +32,8 @@
     }
     if (el.tagName === 'A') {
       var h = el.getAttribute('href');
-      if (h && !/^(#|mailto:|tel:|javascript:|https?:\/\/(?!otri\.kz))/i.test(h) && !/[?&]lang=kz/.test(h) && !/\.(pdf|jpe?g|png|webp)(#|$)/i.test(h)) {
-        el.setAttribute('href', withLang(h, true));
+      if (h && !/^(#|mailto:|tel:|javascript:|https?:\/\/(?!otri\.kz))/i.test(h) && !/[?&]lang=/.test(h) && !/\.(pdf|jpe?g|png|webp)(#|$)/i.test(h)) {
+        el.setAttribute('href', withLang(h));
       }
     }
   }

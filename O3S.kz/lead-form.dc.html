@@ -112,8 +112,8 @@ class Component extends DCLogic {
       onSubmit: (e) => {
         e.preventDefault(); track('form_submit');
         const f = new FormData(e.target), v = (k) => String(f.get(k) || '').trim();
-        const kz = typeof window !== 'undefined' && window.OTRI_LANG === 'kz';
-        const lines = ['Здравствуйте! Заявка с сайта otri.kz' + (kz ? ' (KZ)' : ''),
+        const lg = (typeof window !== 'undefined' && window.OTRI_LANG) || 'ru';
+        const lines = ['Здравствуйте! Заявка с сайта otri.kz' + (lg !== 'ru' ? ' (' + lg.toUpperCase() + ')' : ''),
           'Тема: ' + (isSter ? 'подбор стерилизатора' : 'подбор рециркулятора') + (isSter ? ' — ' + interest.toLowerCase() : ''),
           'Имя: ' + v('name'), 'Телефон: ' + (v('phone') || this.state.phone)];
         if (isSter) {

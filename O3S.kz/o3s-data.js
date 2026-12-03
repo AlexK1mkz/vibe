@@ -38,7 +38,8 @@ export const LEGAL = {
 export const WA_PHONE = '77472268539';
 export const waText = (text) => 'https://wa.me/' + WA_PHONE + '?text=' + encodeURIComponent(text);
 export const sendWA = (lines) => {
-  const lang = (typeof window !== 'undefined' && window.OTRI_LANG === 'kz') ? ' (KZ)' : '';
+  const lg = (typeof window !== 'undefined' && window.OTRI_LANG) || 'ru';
+  const lang = lg !== 'ru' ? ' (' + lg.toUpperCase() + ')' : '';
   const text = ['Здравствуйте! Заявка с сайта otri.kz' + lang].concat(lines.filter(Boolean)).join('\n');
   const url = waText(text);
   try { const w = window.open(url, '_blank'); if (!w) window.location.href = url; } catch (e) { window.location.href = url; }

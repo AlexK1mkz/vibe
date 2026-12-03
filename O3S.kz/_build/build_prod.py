@@ -42,17 +42,23 @@ def load_data():
 D = load_data()
 sys.path.insert(0, os.path.join(ROOT, '_build'))
 from kz_dict import KZ, KZ_RULES, KZ_META
+from en_dict import EN, EN_RULES, EN_META
 
 def kz(s):
     """Перевод строки для мета-тегов и JSON-LD (точное совпадение, иначе как есть)."""
     return KZ.get(s, s)
 
+def en(s):
+    return EN.get(s, s)
+
 def gen_i18n():
-    rules = [[pat, re.sub(r'\\(\d)', r'$\1', rep)] for pat, rep in KZ_RULES]
     engine = open(os.path.join(ROOT, '_build', 'i18n_engine.js'), encoding='utf-8').read()
-    js = ('window.OTRI_KZ=' + json.dumps(KZ, ensure_ascii=False, separators=(',', ':')) + ';\n'
-          'window.OTRI_KZ_RULES=' + json.dumps(rules, ensure_ascii=False) + ';\n' + engine)
-    wr('i18n-kz.js', js)
+    for lang, dct, rls in (('kz', KZ, KZ_RULES), ('en', EN, EN_RULES)):
+        rules = [[pat, re.sub(r'\\(\d)', r'$\1', rep)] for pat, rep in rls]
+        js = ('window.OTRI_I18N_LANG=' + json.dumps(lang) + ';\n'
+              'window.OTRI_DICT=' + json.dumps(dct, ensure_ascii=False, separators=(',', ':')) + ';\n'
+              'window.OTRI_RULES=' + json.dumps(rules, ensure_ascii=False) + ';\n' + engine)
+        wr(f'i18n-{lang}.js', js)
 gen_i18n()
 fmt = lambda n: f'{n:,}'.replace(',', ' ') + ' ₸'
 SHOW = bool(D['CONFIG'].get('showPrices'))  # цены в мета-тегах, JSON-LD и превью — по тому же флагу, что на сайте
@@ -155,8 +161,28 @@ for key in list(PAGES):
     p['url'] = kz_url(p['url']); p['lang'] = 'kz'; p['ru_url'] = PAGES[key]['url']
     p['ld'] = kz_ld(p['ld'])
     PAGES[key + '@kz'] = p
+# ---------- EN-варианты всех страниц ----------
+def en_url(u):
+    return (u + ('&' if '?' in u else '?') + 'lang=en') if u else '?lang=en'
+def en_ld(node):
+    if isinstance(node, dict): return {k: (en(v) if isinstance(v, str) and k in ('name', 'text', 'description') else en_ld(v)) for k, v in node.items()}
+    if isinstance(node, list): return [en_ld(x) for x in node]
+    return node
+for key in [k for k in PAGES if '@' not in k]:
+    p = dict(PAGES[key]); m = ster.get(p['model']) or recs.get(p['model'])
+    if key in EN_META: p['title'], p['desc'] = EN_META[key]
+    elif m and m['category'] == 'sterilizer':
+        p['title'] = f"{m['name']} ozone sterilizer, {m['vol']} L — price in Kazakhstan"
+        p['desc'] = f"{m['name']}: {m['chamber']} cm chamber, {m['cycle']} min cycle, up to 45 °C, 70 W. " + (f"From {fmt(m['price'])}. " if SHOW else 'Price on request. ') + 'Turnkey delivery, warranty from 37 months.'
+    elif m:
+        p['title'] = f"{m['name']} bactericidal recirculator for up to {m['area']} m² — " + (fmt(m['price']) if SHOW else 'price on request')
+        p['desc'] = f"{m['name']} closed-type bactericidal UV recirculator for rooms up to {m['area']} m², {m['lamps']} lamps. " + ((fmt(m['price']) + ' excl. VAT, d') if SHOW else 'D') + 'elivery included, 12-month warranty.'
+    p['query'] = (p['query'] + '&lang=en') if p['query'] else ('?m=' + p['model'] + '&lang=en' if p['model'] else '?lang=en')
+    p['url'] = en_url(p['url']); p['lang'] = 'en'; p['ru_url'] = PAGES[key]['url']
+    p['ld'] = en_ld(p['ld'])
+    PAGES[key + '@en'] = p
 for key, p in PAGES.items():
-    if '@kz' not in key: p['lang'] = 'ru'; p['ru_url'] = p['url']
+    if '@' not in key: p['lang'] = 'ru'; p['ru_url'] = p['url']
     p['key'] = key.split('@')[0]
 
 # ---------- 1. снять прошлую обвязку ----------
@@ -168,7 +194,7 @@ def strip(s):
     m = re.search(r'<!--tpl:start--><script type="text/x-dc-template"[^>]*>(.*?)</script>.*?<!--tpl:end-->', s, flags=re.S)
     if m:
         s = s[:m.start()] + '<x-dc>' + m.group(1).replace('<\\/script', '</script') + '</x-dc>' + s[m.end():]
-    s = s.replace('<html lang="ru">', '<html>').replace('<html lang="kk">', '<html>')
+    s = s.replace('<html lang="ru">', '<html>').replace('<html lang="kk">', '<html>').replace('<html lang="en">', '<html>')
     return s
 
 files = sorted({p['file'] for p in PAGES.values()})
@@ -237,8 +263,9 @@ def esc(s): return html.escape(s, quote=True)
 
 def build_head(p, styles):
     canon = BASE + p['url']
-    alt_ru, alt_kz = BASE + p['ru_url'], BASE + kz_url(p['ru_url'])
-    loc, loc_alt = ('kk_KZ', 'ru_RU') if p['lang'] == 'kz' else ('ru_RU', 'kk_KZ')
+    alt_ru, alt_kz, alt_en = BASE + p['ru_url'], BASE + kz_url(p['ru_url']), BASE + en_url(p['ru_url'])
+    LOC = {'ru': 'ru_RU', 'kz': 'kk_KZ', 'en': 'en_US'}
+    loc = LOC[p['lang']]; loc_alt = [v for k, v in LOC.items() if k != p['lang']]
     og = BASE + 'img/og/' + p['og'] + '.jpg'
     ld = json.dumps({"@context": "https://schema.org", "@graph": p['ld']}, ensure_ascii=False).replace('</', '<\\/')
     seen, css = set(), []
@@ -256,9 +283,10 @@ def build_head(p, styles):
 <meta property="og:type" content="{'product' if p['model'] else 'website'}">
 <meta property="og:site_name" content="OTRI">
 <meta property="og:locale" content="{loc}">
-<meta property="og:locale:alternate" content="{loc_alt}">
+{''.join(f'<meta property="og:locale:alternate" content="{x}">' + chr(10) for x in loc_alt).rstrip()}
 <link rel="alternate" hreflang="ru" href="{esc(alt_ru)}">
 <link rel="alternate" hreflang="kk" href="{esc(alt_kz)}">
+<link rel="alternate" hreflang="en" href="{esc(alt_en)}">
 <link rel="alternate" hreflang="x-default" href="{esc(alt_ru)}">
 <meta property="og:url" content="{esc(canon)}">
 <meta property="og:title" content="{esc(p['title'])}">
@@ -302,7 +330,7 @@ def boot_block():
 
 def compose(src, p, snap):
     s = re.sub(r'<head>.*?</head>', build_head(p, snap['styles']), src, count=1, flags=re.S)
-    s = s.replace('<html>', '<html lang="kk">' if p['lang'] == 'kz' else '<html lang="ru">', 1)
+    s = s.replace('<html>', '<html lang="%s">' % {'ru': 'ru', 'kz': 'kk', 'en': 'en'}[p['lang']], 1)
     model = f' data-model="{p["model"]}"' if p['model'] else ''
     ssr = f'<!--ssr:start--><div id="ssr"{model}>{snap["html"]}</div><!--ssr:end-->\n'
     a = s.index('<x-dc>'); z = s.index('</x-dc>')
@@ -320,8 +348,8 @@ sources = {f: rd(f) for f in files}
 for key, p in PAGES.items():
     out = compose(sources[p['file']], p, snaps[key])
     stem = p['file'].replace('.dc.html', '').replace('.html', '')
-    if p['lang'] == 'kz':
-        wr(f"_prerender/{stem}{'--' + p['model'] if p['model'] else ''}--kz.html", out)
+    if p['lang'] in ('kz', 'en'):
+        wr(f"_prerender/{stem}{'--' + p['model'] if p['model'] else ''}--{p['lang']}.html", out)
     elif p['query']:
         wr(f"_prerender/{stem}--{p['model']}.html", out)
     else:

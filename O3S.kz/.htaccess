@@ -50,6 +50,22 @@ DirectoryIndex index.html
   RewriteCond %{QUERY_STRING} (?:^|&)lang=kz(?:&|$)
   RewriteRule ^(index\.html)?$ _prerender/index--kz.html [L]
 
+  # 4b. Английская версия (?lang=en): готовые снимки страниц на английском
+  RewriteCond %{QUERY_STRING} (?:^|&)lang=en(?:&|$)
+  RewriteCond %{QUERY_STRING} (?:^|&)m=(s-16|s-36|s-40|s-85|s-250)(?:&|$)
+  RewriteRule ^o3s-16\.dc\.html$ _prerender/o3s-16--%1--en.html [L]
+  RewriteCond %{QUERY_STRING} (?:^|&)lang=en(?:&|$)
+  RewriteRule ^o3s-16\.dc\.html$ _prerender/o3s-16--s-16--en.html [L]
+  RewriteCond %{QUERY_STRING} (?:^|&)lang=en(?:&|$)
+  RewriteCond %{QUERY_STRING} (?:^|&)m=(desktop-30|desktop-60)(?:&|$)
+  RewriteRule ^recirculator\.dc\.html$ _prerender/recirculator--%1--en.html [L]
+  RewriteCond %{QUERY_STRING} (?:^|&)lang=en(?:&|$)
+  RewriteRule ^recirculator\.dc\.html$ _prerender/recirculator--desktop-30--en.html [L]
+  RewriteCond %{QUERY_STRING} (?:^|&)lang=en(?:&|$)
+  RewriteRule ^(catalog|contacts|dental|rent|brt|meditation)\.dc\.html$ _prerender/$1--en.html [L]
+  RewriteCond %{QUERY_STRING} (?:^|&)lang=en(?:&|$)
+  RewriteRule ^(index\.html)?$ _prerender/index--en.html [L]
+
   # 4. Готовые снимки страниц моделей: поисковики и мессенджеры получают свою страницу на каждую модель
   RewriteCond %{QUERY_STRING} (?:^|&)m=(s-36|s-40|s-85|s-250)(?:&|$)
   RewriteRule ^o3s-16\.dc\.html$ _prerender/o3s-16--%1.html [L]
